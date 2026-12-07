@@ -27,6 +27,7 @@ public sealed partial class TrustlyApiClient
 		HttpMessageHandler transportHandler = new TrustlyAuthHandler(settings, innerHandler ?? new HttpClientHandler());
 		var handler = logger != null ? new HttpLoggingHandler(logger, transportHandler) : transportHandler;
 		var httpClient = new HttpClient(handler) { BaseAddress = new Uri(settings.Address) };
+		httpClient.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("PaymentProviders.Api.Trustly", typeof(TrustlyApiClient).Assembly.GetName().Version?.ToString(3)));
 		httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 		if (settings.Timeout != null)
 			httpClient.Timeout = settings.Timeout.Value;
