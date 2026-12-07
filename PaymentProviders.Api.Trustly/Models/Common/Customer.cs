@@ -80,7 +80,7 @@ public class Customer
 
     /// <summary>Object for sending merchant-specific custom data.</summary>
     [JsonProperty("customData")]
-    public Dictionary<string, object>? CustomData { get; set; }
+    public Dictionary<string, dynamic>? CustomData { get; set; }
 
     [JsonProperty("driverLicense")]
     public DriverLicense? DriverLicense { get; set; }

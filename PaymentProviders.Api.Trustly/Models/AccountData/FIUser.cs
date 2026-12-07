@@ -15,7 +15,7 @@ public class FIUser
 
     /// <summary>Array of User Name's associated with the Bank Account.</summary>
     [JsonProperty("name")]
-    public List<object>? Name { get; set; }
+    public List<dynamic>? Name { get; set; }
 
     /// <summary>Array of Addresses associated with the Bank Account. See Address Object.</summary>
     [JsonProperty("address")]
@@ -23,11 +23,11 @@ public class FIUser
 
     /// <summary>Array of Phone Numbers associated with the Bank Account.</summary>
     [JsonProperty("phone")]
-    public List<object>? Phone { get; set; }
+    public List<dynamic>? Phone { get; set; }
 
     /// <summary>Array of Email Addresses associated with the Bank Account.</summary>
     [JsonProperty("email")]
-    public List<object>? Email { get; set; }
+    public List<dynamic>? Email { get; set; }
 
     /// <summary>Timestamp representing the time the User Object was created.</summary>
     [JsonProperty("createdAt")]
