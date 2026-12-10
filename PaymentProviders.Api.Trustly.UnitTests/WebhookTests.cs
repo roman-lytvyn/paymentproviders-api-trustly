@@ -58,4 +58,17 @@ public class WebhookTests
 		Assert.That(TrustlySignature.ForRequest(Key, fields, TrustlyHashAlgorithm.HmacSha512), Does.StartWith("HmacSHA512:"));
 		Assert.That(TrustlySignature.ForRequest(Key, fields), Does.Not.Contain(":"));
 	}
+
+	[Test]
+	public void ReadsTheFieldsOfANotification()
+	{
+		var notification = TrustlyNotificationReader.Parse(Body);
+
+		Assert.That(notification.EventType, Is.EqualTo(TrustlyWebhookEventTypes.Authorize));
+		Assert.That(notification.ObjectId, Is.EqualTo("1002593555"));
+		Assert.That(notification.ObjectType, Is.EqualTo("Transaction"));
+		Assert.That(notification.Status, Is.EqualTo("2"));
+		Assert.That(notification.Fields["timeZone"], Is.EqualTo("Etc/UTC"));
+		Assert.Throws<ArgumentException>(() => TrustlyNotificationReader.Parse(" "));
+	}
 }

@@ -2,6 +2,7 @@
 
 [![pipeline status](https://img.shields.io/gitlab/pipeline-status/payments%2Fapi%2Ftrustly?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/trustly/-/pipelines)
 [![coverage](https://img.shields.io/gitlab/pipeline-coverage/payments%2Fapi%2Ftrustly?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/trustly/-/pipelines)
+[![endpoints](https://img.shields.io/endpoint?url=https%3A%2F%2Fgit.lytvyn.org%2Fapi%2Fv4%2Fprojects%2Fpayments%252Fapi%252Ftrustly%2Fjobs%2Fartifacts%2Fmain%2Fraw%2FTestResults%2Fendpoints.json%3Fjob%3Dintegration-tests)](https://git.lytvyn.org/payments/api/trustly/-/jobs/artifacts/main/raw/TestResults/endpoints.txt?job=integration-tests)
 [![NuGet version](https://img.shields.io/nuget/v/PaymentProviders.Api.Trustly)](https://www.nuget.org/packages/PaymentProviders.Api.Trustly)
 [![NuGet downloads](https://img.shields.io/nuget/dt/PaymentProviders.Api.Trustly)](https://www.nuget.org/packages/PaymentProviders.Api.Trustly)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://git.lytvyn.org/payments/api/trustly/-/blob/main/LICENSE)
@@ -166,7 +167,13 @@ app.MapPost("/trustly/notifications", async (HttpRequest request) =>
     if (!verifier.Verify(body, request.Headers["Authorization"]))
         return Results.Unauthorized();
 
-    // Read eventType, objectId and status from the form fields.
+    var notification = TrustlyNotificationReader.Parse(body);
+
+    if (notification.EventType == TrustlyWebhookEventTypes.Authorize)
+    {
+        // handle notification.ObjectId
+    }
+
     return Results.Ok();
 });
 ```
@@ -202,6 +209,22 @@ The unit tests need no Trustly account:
 ```
 dotnet test PaymentProviders.Api.Trustly.UnitTests
 ```
+
+The integration tests call the Trustly sandbox. Provide the credentials of a sandbox application through the
+TRUSTLY_ACCESS_ID, TRUSTLY_ACCESS_KEY and TRUSTLY_MERCHANT_ID environment variables (or a JSON file with accessId,
+accessKey and merchantId members, named by TRUSTLY_KEY_FILE) and run:
+
+```
+dotnet test PaymentProviders.Api.Trustly.IntegrationTests
+```
+
+Without credentials these tests are skipped. The webhook test additionally needs WEBHOOK_INBOX_URL and
+WEBHOOK_INBOX_TOKEN: it establishes a transaction that points at a public inbox, cancels it, waits for the real
+notification and checks its signature.
+
+Every endpoint of the client is called, or listed with the reason in SandboxLimits.cs; the run writes
+endpoints.txt with one line per endpoint, and the endpoints badge above is built from it. Notification event types that a
+test cannot trigger are listed with their reason in WebhookLimits.cs.
 
 ## License
 

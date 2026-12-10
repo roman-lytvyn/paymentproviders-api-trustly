@@ -10,6 +10,7 @@ variables:
   GIT_DEPTH: 1
   PROJECT: PaymentProviders.Api.Trustly/PaymentProviders.Api.Trustly.csproj
   UNIT_TESTS: PaymentProviders.Api.Trustly.UnitTests/PaymentProviders.Api.Trustly.UnitTests.csproj
+  INTEGRATION_TESTS: PaymentProviders.Api.Trustly.IntegrationTests/PaymentProviders.Api.Trustly.IntegrationTests.csproj
 
 default:
   image: mcr.microsoft.com/dotnet/sdk:10.0
@@ -62,6 +63,7 @@ build:
 
 # ── Tests ────────────────────────────────────────────────────────────────────
 # Unit tests need no Trustly account and run on every push and merge request.
+# Integration tests call the Trustly sandbox and run on the default branch only.
 # The coverage job merges whatever ran into the one figure GitLab shows on
 # merge requests and in the coverage badge.
 
@@ -78,6 +80,36 @@ unit-tests:
     paths:
       - TestResults/
 
+integration-tests:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  # The tests share one account, so pipelines take turns.
+  resource_group: trustly-account
+  variables:
+    ENDPOINT_REPORT: $CI_PROJECT_DIR/TestResults/endpoints.txt
+  <<: *dotnet-cache
+  script:
+    - |
+      # Without a key every test would be skipped and the job would still pass.
+      if [ -z "$TRUSTLY_ACCESS_ID" ]; then
+        echo "Set the TRUSTLY_ACCESS_ID, TRUSTLY_ACCESS_KEY and TRUSTLY_MERCHANT_ID CI/CD variables to the credentials of a Trustly sandbox application"
+        exit 1
+      fi
+    - dotnet test "$INTEGRATION_TESTS" --configuration Release --logger "console;verbosity=normal" --collect:"XPlat Code Coverage" --results-directory TestResults/integration
+    - |
+      # Every endpoint needs a successful call or a reason listed in SandboxLimits.cs.
+      cat "$ENDPOINT_REPORT"
+      # The badge in the README is served from this artifact of the latest successful run on main.
+      sh devops/endpoint-badge.sh "$ENDPOINT_REPORT" TestResults/endpoints.json
+      if grep -Eq "^(MISSING|STALE) " "$ENDPOINT_REPORT"; then
+        echo "Endpoints without a result or with an outdated reason, see the lines starting with MISSING or STALE"
+        exit 1
+      fi
+  artifacts:
+    when: always
+    paths:
+      - TestResults/
 coverage:
   stage: report
   rules:
@@ -86,6 +118,8 @@ coverage:
     - if: $CI_COMMIT_BRANCH
   needs:
     - unit-tests
+    - job: integration-tests
+      optional: true
   script:
     - dotnet tool install --global dotnet-reportgenerator-globaltool
     - export PATH="$PATH:$HOME/.dotnet/tools"
