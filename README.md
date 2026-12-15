@@ -22,7 +22,10 @@ dotnet add package PaymentProviders.Api.Trustly
 
 ## Quick start
 
-Establish a transaction. The `requestSignature` is an HMAC of the request fields, in the order Trustly lists them, keyed with your access key:
+1. Trustly issues the access id and the access key (the merchant signing key pair) when it sets up your account; your
+   Trustly contact sends them. See the [Trustly developer docs](https://developers.trustly.com/).
+2. Establish a transaction. The `requestSignature` is an HMAC of the request fields, in the order Trustly lists them,
+   keyed with your access key:
 
 ```csharp
 using PaymentProviders.Api.Trustly;
