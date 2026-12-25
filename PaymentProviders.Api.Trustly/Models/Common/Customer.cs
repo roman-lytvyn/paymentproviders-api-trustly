@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using PaymentProviders.Api.Trustly.Transport;
 
 namespace PaymentProviders.Api.Trustly.Models;
 
@@ -80,7 +81,8 @@ public class Customer
 
     /// <summary>Object for sending merchant-specific custom data.</summary>
     [JsonProperty("customData")]
-    public Dictionary<string, dynamic>? CustomData { get; set; }
+    [JsonConverter(typeof(FreeFormMapConverter))]
+    public Dictionary<string, string>? CustomData { get; set; }
 
     [JsonProperty("driverLicense")]
     public DriverLicense? DriverLicense { get; set; }

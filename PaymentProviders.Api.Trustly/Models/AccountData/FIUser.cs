@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using PaymentProviders.Api.Trustly.Transport;
 
 namespace PaymentProviders.Api.Trustly.Models;
 
@@ -14,20 +15,20 @@ public class FIUser
     public PaymentProvider? PaymentProvider { get; set; }
 
     /// <summary>Array of User Name's associated with the Bank Account.</summary>
-    [JsonProperty("name")]
-    public List<dynamic>? Name { get; set; }
+    [JsonProperty("name", ItemConverterType = typeof(FlexibleStringConverter))]
+    public List<string>? Name { get; set; }
 
     /// <summary>Array of Addresses associated with the Bank Account. See Address Object.</summary>
     [JsonProperty("address")]
     public List<Address>? Address { get; set; }
 
     /// <summary>Array of Phone Numbers associated with the Bank Account.</summary>
-    [JsonProperty("phone")]
-    public List<dynamic>? Phone { get; set; }
+    [JsonProperty("phone", ItemConverterType = typeof(FlexibleStringConverter))]
+    public List<string>? Phone { get; set; }
 
     /// <summary>Array of Email Addresses associated with the Bank Account.</summary>
-    [JsonProperty("email")]
-    public List<dynamic>? Email { get; set; }
+    [JsonProperty("email", ItemConverterType = typeof(FlexibleStringConverter))]
+    public List<string>? Email { get; set; }
 
     /// <summary>Timestamp representing the time the User Object was created.</summary>
     [JsonProperty("createdAt")]
