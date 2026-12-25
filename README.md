@@ -229,6 +229,12 @@ Every endpoint of the client is called, or listed with the reason in SandboxLimi
 endpoints.txt with one line per endpoint, and the endpoints badge above is built from it. Notification event types that a
 test cannot trigger are listed with their reason in WebhookLimits.cs.
 
+## Test coverage
+
+The client is covered by unit tests only. Its endpoints were not exercised against a live sandbox, and receiving real
+webhooks was not verified, because Trustly test accounts are created by its integration support, which did not respond to the request. Request and response models follow the provider's published API
+specification, so expect to find differences when you run it against a real account, and please report them.
+
 ## License
 
 [MIT](LICENSE)
