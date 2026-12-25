@@ -1,93 +1,240 @@
-# trustly
+# Trustly API client for .NET
 
-PaymentProviders.Api.Trustly: .NET client for the Trustly API, built on PaymentProviders.Api.Core.
+[![pipeline status](https://img.shields.io/gitlab/pipeline-status/payments%2Fapi%2Ftrustly?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/trustly/-/pipelines)
+[![coverage](https://img.shields.io/gitlab/pipeline-coverage/payments%2Fapi%2Ftrustly?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/trustly/-/pipelines)
+[![endpoints](https://img.shields.io/endpoint?url=https%3A%2F%2Fgit.lytvyn.org%2Fapi%2Fv4%2Fprojects%2Fpayments%252Fapi%252Ftrustly%2Fjobs%2Fartifacts%2Fmain%2Fraw%2FTestResults%2Fendpoints.json%3Fjob%3Dintegration-tests)](https://git.lytvyn.org/payments/api/trustly/-/jobs/artifacts/main/raw/TestResults/endpoints.txt?job=integration-tests)
+[![NuGet version](https://img.shields.io/nuget/v/PaymentProviders.Api.Trustly)](https://www.nuget.org/packages/PaymentProviders.Api.Trustly)
+[![NuGet downloads](https://img.shields.io/nuget/dt/PaymentProviders.Api.Trustly)](https://www.nuget.org/packages/PaymentProviders.Api.Trustly)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://git.lytvyn.org/payments/api/trustly/-/blob/main/LICENSE)
 
-## Getting started
+A typed client for the Trustly API: transactions, customers, accounts, payments, identity, account data and disputes.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://git.lytvyn.org/payments/api/trustly.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://git.lytvyn.org/payments/api/trustly/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- **Requests authenticated.** The client signs in with your access id and access key (HTTP Basic) and picks the sandbox or the production server.
+- **No exceptions for API errors.** Every call returns a response that holds either the result or Trustly's error.
+- **Signing included.** `TrustlySignature` computes the `requestSignature` of an establish request and `TrustlyWebhookVerifier` checks notifications.
+- **Runs almost anywhere.** Targets `netstandard2.0` and `net10.0`.
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```shell
+dotnet add package PaymentProviders.Api.Trustly
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Quick start
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+1. Trustly issues the access id and the access key (the merchant signing key pair) when it sets up your account; your
+   Trustly contact sends them. See the [Trustly developer docs](https://developers.trustly.com/).
+2. Establish a transaction. The `requestSignature` is an HMAC of the request fields, in the order Trustly lists them,
+   keyed with your access key:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```csharp
+using PaymentProviders.Api.Trustly;
+using PaymentProviders.Api.Trustly.Models;
+using PaymentProviders.Api.Trustly.Signing;
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+var trustly = TrustlyApiClient.Create(accessId, accessKey);
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+var reference = Guid.NewGuid().ToString();
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+var established = await trustly.Transactions.EstablishAsync(new TransactionsEstablishRequest
+{
+    MerchantId = merchantId,
+    AccessId = accessId,
+    Amount = "10.00",
+    Currency = "USD",
+    Description = "Order 1001",
+    MerchantReference = reference,
+    PaymentType = "Deferred",
+    ReturnUrl = "https://shop.example.com/return",
+    CancelUrl = "https://shop.example.com/cancel",
+    NotificationUrl = "https://shop.example.com/trustly/notifications",
+    RequestSignature = TrustlySignature.ForRequest(accessKey, new Dictionary<string, string?>
+    {
+        ["accessId"] = accessId,
+        ["merchantId"] = merchantId,
+        ["description"] = "Order 1001",
+        ["currency"] = "USD",
+        ["amount"] = "10.00",
+        ["merchantReference"] = reference,
+        ["paymentType"] = "Deferred"
+    })
+});
+
+if (established.IsSuccess)
+    Console.WriteLine(established.Value!.TransactionId);
+```
+
+`Create` calls the sandbox unless you pass `TrustlyEnvironment.Production`. Create the client once and share it.
+
+## Common tasks
+
+### Look up a transaction
+
+```csharp
+var transaction = await trustly.Transactions.GetAsync(transactionId);
+
+if (transaction.IsSuccess)
+    Console.WriteLine(transaction.Value!.Status);
+```
+
+### List transactions
+
+```csharp
+var transactions = await trustly.Transactions.ListAsync(new TransactionsListOptions { PaymentMerchantReference = reference });
+```
+
+### Capture, cancel or refund
+
+```csharp
+var captured = await trustly.Transactions.CaptureAsync(transactionId, new TransactionsCaptureRequest { Amount = "10.00" });
+
+var cancelled = await trustly.Transactions.CancelAsync(transactionId, new TransactionsCancelRequest { Message = "Order cancelled" });
+
+var refunded = await trustly.Transactions.RefundAsync(transactionId, new TransactionsRefundRequest { Amount = "5.00" });
+```
+
+### List the supported countries
+
+```csharp
+var countries = await trustly.Countries.ListAsync();
+```
+
+### Open a dispute
+
+Creating a dispute needs an idempotency key. A repeated call with the same key returns the first result instead of acting twice:
+
+```csharp
+var dispute = await trustly.Disputes.CreateAsync(new DisputesCreateRequest(), new TrustlyRequestOptions { IdempotencyKey = Guid.NewGuid().ToString() });
+```
+
+## Handling responses
+
+Calls return `TrustlyResponse<T>`.
+
+| Member | Meaning |
+|---|---|
+| `IsSuccess` | `true` when Trustly accepted the request |
+| `StatusCode` | HTTP status code of the answer |
+| `Value` | the answer, `null` when the call failed |
+| `Error` | what Trustly reported (`Code`, `Message`, `Domain`, `Location`), `null` when the call succeeded |
+
+```csharp
+var response = await trustly.Transactions.GetAsync(transactionId);
+
+if (!response.IsSuccess)
+    Console.WriteLine($"{response.StatusCode}: {response.Error}");
+```
+
+A call that is answered with something other than an error document, or whose body cannot be read, is reported the same
+way: `Error.Text` holds the text of the answer.
+
+## Cancellation and client settings
+
+Every call takes an optional `CancellationToken`:
+
+```csharp
+using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+var found = await trustly.Transactions.GetAsync(transactionId, cancellationToken: timeout.Token);
+```
+
+The environment, the address and the request timeout are settings. The second argument of the constructor takes a
+logger and the third takes your own `HttpMessageHandler`, for example for a proxy:
+
+```csharp
+var client = new TrustlyApiClient(new TrustlyApiSettings
+{
+    AccessId = accessId,
+    AccessKey = accessKey,
+    Environment = TrustlyEnvironment.Production,
+    Timeout = TimeSpan.FromSeconds(30)
+}, innerHandler: new HttpClientHandler { Proxy = proxy });
+```
+
+## Webhooks
+
+Trustly posts a form-encoded notification to the `notificationUrl`. Answer with `200` within 3 seconds; otherwise Trustly
+retries every 5 minutes for 12 hours. The signature of the decoded body arrives in the `Authorization` header. Check it
+before you trust the body:
+
+```csharp
+using PaymentProviders.Api.Trustly.Webhooks;
+
+var verifier = new TrustlyWebhookVerifier(accessKey);
+
+app.MapPost("/trustly/notifications", async (HttpRequest request) =>
+{
+    using var reader = new StreamReader(request.Body);
+    var body = await reader.ReadToEndAsync();
+
+    if (!verifier.Verify(body, request.Headers["Authorization"]))
+        return Results.Unauthorized();
+
+    var notification = TrustlyNotificationReader.Parse(body);
+
+    if (notification.EventType == TrustlyWebhookEventTypes.Authorize)
+    {
+        // handle notification.ObjectId
+    }
+
+    return Results.Ok();
+});
+```
+
+## Logging
+
+Implement [`IApiLogger`](https://git.lytvyn.org/payments/api/core/-/blob/main/PaymentProviders.Api.Core/IApiLogger.cs)
+to see every request and response:
+
+```csharp
+using PaymentProviders.Api.Core;
+
+public class ConsoleApiLogger : IApiLogger
+{
+    public Task LogAsync(ApiLogItem item)
+    {
+        Console.WriteLine($"{item.Request?.Method} {item.Request?.Uri} -> {(int?)item.Response?.StatusCode} in {item.Duration.TotalMilliseconds:F0} ms");
+        return Task.CompletedTask;
+    }
+}
+```
+
+```csharp
+var trustly = new TrustlyApiClient(settings, new ConsoleApiLogger());
+```
+
+> **Careful:** headers and bodies contain your credentials and your customers' data. Do not write them to logs as they are.
+
+## Running the tests
+
+The unit tests need no Trustly account:
+
+```
+dotnet test PaymentProviders.Api.Trustly.UnitTests
+```
+
+The integration tests call the Trustly sandbox. Provide the credentials of a sandbox application through the
+TRUSTLY_ACCESS_ID, TRUSTLY_ACCESS_KEY and TRUSTLY_MERCHANT_ID environment variables (or a JSON file with accessId,
+accessKey and merchantId members, named by TRUSTLY_KEY_FILE) and run:
+
+```
+dotnet test PaymentProviders.Api.Trustly.IntegrationTests
+```
+
+Without credentials these tests are skipped. The webhook test additionally needs WEBHOOK_INBOX_URL and
+WEBHOOK_INBOX_TOKEN: it establishes a transaction that points at a public inbox, cancels it, waits for the real
+notification and checks its signature.
+
+Every endpoint of the client is called, or listed with the reason in SandboxLimits.cs; the run writes
+endpoints.txt with one line per endpoint, and the endpoints badge above is built from it. Notification event types that a
+test cannot trigger are listed with their reason in WebhookLimits.cs.
+
+## Test coverage
+
+The client is covered by unit tests only. Its endpoints were not exercised against a live sandbox, and receiving real
+webhooks was not verified, because Trustly test accounts are created by its integration support, which did not respond to the request. Request and response models follow the provider's published API
+specification, so expect to find differences when you run it against a real account, and please report them.
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+[MIT](LICENSE)
